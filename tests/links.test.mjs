@@ -4,33 +4,43 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { markdownToHtml } from 'satteri';
-import { DOCS_DIR } from '../lib/config.mjs';
-import { docsLinks } from '../lib/docs.mjs';
+import { DOCS_DIR, GITHUB_REF } from '../lib/config.mjs';
+import { deviceMatrix, docsLinks, listDevices } from '../lib/docs.mjs';
 
 const render = (md, rel = 'rfcs/0024-device-profiles.md') =>
   markdownToHtml(md, { mdastPlugins: [docsLinks()], fileURL: pathToFileURL(path.join(DOCS_DIR, rel)) }).html;
 
 test('a link to a doc becomes the page URL, with its anchor', () => {
-  assert.match(render('[a](../architecture.md#core-idea)'), /href="\/docs\/architecture\/#core-idea"/);
+  assert.match(render('[a](../developing/architecture.md#core-idea)'), /href="\/docs\/developing\/architecture\/#core-idea"/);
   assert.match(render('[a](0006-packages-and-portability.md)'), /href="\/docs\/rfcs\/0006-packages-and-portability\/"/);
 });
 test('README files are the section index', () => {
   assert.match(render('[a](README.md)'), /href="\/docs\/rfcs\/"/);
   assert.match(render('[a](../README.md)'), /href="\/docs\/"/);
+  assert.match(render('[a](../devices/index.md)'), /href="\/docs\/devices\/"/);
+});
+test('a link to where a file stood before the folders finds it', () => {
+  assert.match(render('[a](rust-ui.md#at-rest)', 'fantom-0.md'), /href="\/docs\/developing\/host\/rust-ui\/#at-rest"/);
+  assert.ok(render('[a](panel-map.schema.json)', 'fantom-0.md').includes(`/blob/${GITHUB_REF}/docs/developing/formats/panel-map.schema.json"`));
+});
+test('every device page has a support matrix with a conversion figure', () => {
+  assert.ok(listDevices().length >= 3);
+  for (const d of listDevices()) assert.match(d.matrix.conversion, /^(\d+(\.\d+)?%|N\/A)$/, d.rel);
+  assert.equal(deviceMatrix('README.md'), null);
 });
 test('a link title survives', () => {
-  assert.match(render('[a](../roadmap.md "the roadmap")'), /href="\/docs\/roadmap\/" title="the roadmap"/);
+  assert.match(render('[a](../developing/roadmap.md "the roadmap")'), /href="\/docs\/developing\/roadmap\/" title="the roadmap"/);
 });
 test('files outside docs/ and non-Markdown files go to GitHub, directories to tree', () => {
-  assert.match(render('[a](../../hosts/standalone/profiles)'), /href="https:\/\/github.com\/oscairn\/oscairn\/tree\/main\/hosts\/standalone\/profiles"/);
-  assert.match(render('[a](../panel-map.schema.json)'), /href="https:\/\/github.com\/oscairn\/oscairn\/blob\/main\/docs\/panel-map.schema.json"/);
+  assert.ok(render('[a](../../hosts/common/profiles)').includes(`href="https://github.com/oscairn/oscairn/tree/${GITHUB_REF}/hosts/common/profiles"`));
+  assert.ok(render('[a](../developing/formats/panel-map.schema.json)').includes(`href="https://github.com/oscairn/oscairn/blob/${GITHUB_REF}/docs/developing/formats/panel-map.schema.json"`));
 });
 test('images under docs/images load from /docs-images/, in Markdown and in raw HTML', () => {
   assert.match(render('![x](../images/desktop/home.png)'), /src="\/docs-images\/desktop\/home.png"/);
   assert.match(render('<img src="../images/desktop/home.png" alt="x">'), /src="\/docs-images\/desktop\/home.png"/);
 });
 test('reference-style links are rewritten', () => {
-  assert.match(render('[a][r]\n\n[r]: ../roadmap.md'), /href="\/docs\/roadmap\/"/);
+  assert.match(render('[a][r]\n\n[r]: ../developing/roadmap.md'), /href="\/docs\/developing\/roadmap\/"/);
 });
 test('code is never touched', () => {
   const html = render('`[a](../roadmap.md)`\n\n```md\n[a](../roadmap.md)\n```');
