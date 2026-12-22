@@ -8,14 +8,21 @@ import { GTM_SCRIPT } from './lib/gtm.mjs';
 import { listDocs, entryId, titleOf, docsLinks, isOverview, listDevices, movedDocs } from './lib/docs.mjs';
 
 // Sidebar from the folders of docs/: developing/ (its own pages, then a group per folder), devices/ with each one's
-// conversion figure, and the RFCs in numeric order.
+// tier as a badge, and the RFCs in numeric order.
 const files = listDocs();
 const item = (rel) => ({ label: isOverview(rel) ? 'Overview' : titleOf(rel), link: '/' + entryId(rel) + '/' });
 const inFolder = (dir) => files.filter((f) => path.posix.dirname(f) === dir)
   .sort((a, b) => isOverview(b) - isOverview(a) || titleOf(a).localeCompare(titleOf(b))).map(item);
-const badges = new Map(listDevices().map((d) => [d.url, { text: d.matrix.conversion, variant: /^[1-9]/.test(d.matrix.conversion) ? 'success' : 'default' }]));
-const devices = files.filter((f) => f.startsWith('devices/')).map(item)
-  .map((i) => (badges.has(i.link) ? { ...i, badge: badges.get(i.link) } : i));
+const TIERS = { Supported: 'success', Experimental: 'caution', Conversion: 'note', Controller: 'default' };
+// A flat list by name; a device with more pages than its own (the guides in its folder) is a group with them inside.
+const devices = listDevices().sort((a, b) => a.title.localeCompare(b.title)).map(({ rel, title, url, matrix }) => {
+  const badge = { text: matrix.badge, variant: TIERS[matrix.badge] };
+  const dir = path.posix.dirname(rel);
+  const guides = dir === 'devices' ? [] : inFolder(dir).filter((i) => i.link !== url);
+  // shortcut: the FANTOM-0's guide is still directly in docs/; drop this line once it moves into its device's folder.
+  if (rel === 'devices/roland-fantom-0/index.md' && files.includes('fantom-0.md')) guides.unshift({ label: 'Install', link: '/docs/fantom-0/' });
+  return guides.length ? { label: title, badge, items: [{ label: 'Overview', link: url }, ...guides] } : { label: title, link: url, badge };
+});
 const sidebar = [
   { label: 'Overview', link: '/docs/' },
   { label: 'Developing', items: [
@@ -24,8 +31,7 @@ const sidebar = [
     { label: 'Host & Control', collapsed: true, items: inFolder('developing/host') },
     { label: 'Formats', collapsed: true, items: inFolder('developing/formats') },
   ] },
-  // A guide still directly in docs/ (the FANTOM-0's, until it moves into devices/) is listed with the devices.
-  { label: 'Devices', items: [...devices, ...inFolder('.').filter((i) => i.link !== '/docs/')] },
+  { label: 'Devices', items: [{ label: 'Overview', link: '/docs/devices/' }, ...devices] },
   { label: 'RFCs', collapsed: true, items: [{ label: 'About RFCs', link: '/docs/rfcs/' }, ...files.filter((f) => f.startsWith('rfcs/') && f !== 'rfcs/README.md').map(item)] },
 ];
 
