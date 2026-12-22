@@ -6,6 +6,7 @@ import { DOCS_DIR, IMAGE_BASE } from './lib/config.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { GTM_SCRIPT } from './lib/gtm.mjs';
 import { listDocs, entryId, titleOf, docsLinks, isOverview, listDevices, movedDocs } from './lib/docs.mjs';
+import { PLUGINS, PLUGIN_BADGES, pluginDocUrl } from './lib/plugins.mjs';
 
 // Sidebar from the folders of docs/: developing/ (its own pages, then a group per folder), devices/ with each one's
 // tier as a badge, and the RFCs in numeric order.
@@ -23,8 +24,14 @@ const devices = listDevices().sort((a, b) => a.title.localeCompare(b.title)).map
   if (rel === 'devices/roland-fantom-0/index.md' && files.includes('fantom-0.md')) guides.unshift({ label: 'Install', link: '/docs/fantom-0/' });
   return guides.length ? { label: title, badge, items: [{ label: 'Overview', link: url }, ...guides] } : { label: title, link: url, badge };
 });
+const pluginItems = PLUGINS.map((p) => ({
+  label: p.name,
+  link: pluginDocUrl(p.slug),
+  badge: { text: p.status, variant: PLUGIN_BADGES[p.status] },
+}));
 const sidebar = [
   { label: 'Overview', link: '/docs/' },
+  { label: 'Instruments & Effects', items: [{ label: 'Overview', link: '/docs/instruments-and-effects/' }, ...pluginItems] },
   { label: 'Developing', items: [
     ...inFolder('developing'),
     { label: 'Plugins', collapsed: true, items: inFolder('developing/plugins') },

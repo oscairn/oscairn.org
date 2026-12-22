@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { loadPackages } from '../../../lib/packages.mjs';
+import { pluginByPackageId, pluginDocUrl } from '../../../lib/plugins.mjs';
 import { PACKAGES_SITE } from '../../../lib/config.mjs';
 const packages = loadPackages();
 const kinds = [...new Set(packages.map((p) => p.kind))].sort();
@@ -25,13 +26,16 @@ const built = new Date().toISOString();
 <div class="tablewrap listing" tabindex="0" role="region" aria-label="Packages (scrolls sideways)"><table class="pkgs" id="pkgs">
 <thead><tr><th>Name</th><th>ID</th><th>Kind</th><th>Latest</th><th>Platforms</th><th>License</th></tr></thead>
 <tbody id="pkg-body">
-{shown.map((p) => (
+{shown.map((p) => {
+  const doc = pluginByPackageId(p.id);
+  return (
 <tr>
-  <th scope="row" data-label="Name"><a href={`/packages/${p.id}/`}>{p.name}</a></th>
+  <th scope="row" data-label="Name"><a href={`/packages/${p.id}/`}>{p.name}</a>{doc && <> · <a class="doclink" href={pluginDocUrl(doc.slug)}>Docs</a></>}</th>
   <td class="mono" data-label="ID">{p.id}</td><td data-label="Kind">{p.kind}</td><td class="mono" data-label="Latest">{p.latest}</td>
   <td class="mono" data-label="Platforms">{p.platforms.length ? p.platforms.map((x, i) => <>{i > 0 && ', '}<span class="np">{x}</span></>) : 'any'}</td>
   <td class="lic" data-label="License" title={p.license}>{p.license}</td>
-</tr>))}
+</tr>);
+})}
 </tbody></table></div>
 <p id="none" hidden>No package matches.</p>
 <p><button type="button" id="more" class="morebtn" hidden>Show more</button></p>
@@ -57,6 +61,7 @@ table.pkgs tr[hidden]{display:none}
 #pkg-status{font:12px/1.5 var(--mono);color:var(--muted);margin:0 0 12px;min-height:3em}
 .tablewrap.listing{min-height:420px}
 .np{white-space:nowrap}
+.doclink{font:500 12px var(--mono);color:var(--muted)}
 .morebtn{display:inline-block;font:700 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:14px 20px;min-height:44px;border-radius:4px;border:2px solid var(--border);background:transparent;color:var(--text);cursor:pointer;margin-top:16px}
 .morebtn:hover{filter:brightness(1.08);border-color:var(--accent-line)}
 .morebtn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
