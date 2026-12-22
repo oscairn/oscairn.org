@@ -24,7 +24,7 @@
     {
       "profile": "kick",
       "status": "Studied, not running. Nothing has run on a KICK; the profile's values are estimates, and the desktop app can show its panel layouts.",
-      "source": "docs/devices/kick.md"
+      "source": "docs/devices/behringer-kick-ignite.md"
     },
     {
       "profile": "ignite",

@@ -23,9 +23,10 @@ test('a link to where a file stood before the folders finds it', () => {
   assert.match(render('[a](rust-ui.md#at-rest)', 'fantom-0.md'), /href="\/docs\/developing\/host\/rust-ui\/#at-rest"/);
   assert.ok(render('[a](panel-map.schema.json)', 'fantom-0.md').includes(`/blob/${GITHUB_REF}/docs/developing/formats/panel-map.schema.json"`));
 });
-test('every device page has a support matrix with a conversion figure', () => {
+test('every device page has a support matrix with a tier and a conversion figure', () => {
   assert.ok(listDevices().length >= 3);
   for (const d of listDevices()) assert.match(d.matrix.conversion, /^(\d+(\.\d+)?%|N\/A)$/, d.rel);
+  assert.equal(listDevices().find((d) => d.rel === 'devices/roland-fantom-0/index.md').matrix.badge, 'Supported');
   assert.equal(deviceMatrix('README.md'), null);
 });
 test('a link title survives', () => {
