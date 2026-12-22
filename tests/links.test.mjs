@@ -54,17 +54,27 @@ test('external, anchor-only and site-absolute links stay', () => {
 });
 test('plugin docs rewrite relative links to each plugin repository on GitHub', () => {
   const organ = PLUGINS.find((p) => p.slug === 'organ');
-  const { absPath } = pluginDocSource(organ, PLUGINS_DIR);
-  const html = markdownToHtml(
+  const { repoDir, sourceRel } = pluginDocSource(organ, PLUGINS_DIR);
+  const fromReadme = markdownToHtml(
     '[params](docs/parameters.md#drawbars) [lic](LICENSE) [bench](#benchmark) [pkg](/packages/org.oscairn.organ/) `docs/parameters.md`',
-    { mdastPlugins: [docsLinks(DOCS_DIR, PLUGINS_DIR)], fileURL: pathToFileURL(absPath) },
+    { mdastPlugins: [docsLinks(DOCS_DIR, PLUGINS_DIR)], fileURL: pathToFileURL(path.join(repoDir, 'README.md')) },
   ).html;
-  assert.ok(html.includes('href="https://github.com/oscairn/organ/blob/main/docs/parameters.md#drawbars"'));
-  assert.ok(html.includes('href="https://github.com/oscairn/organ/blob/main/LICENSE"'));
-  assert.ok(html.includes('href="#benchmark"'));
-  assert.ok(html.includes('href="/packages/org.oscairn.organ/"'));
-  assert.ok(html.includes('<code>docs/parameters.md</code>'));
-  assert.equal(pluginEditUrl(organ, 'README.md'), 'https://github.com/oscairn/organ/blob/main/README.md');
+  assert.ok(fromReadme.includes('href="https://github.com/oscairn/organ/blob/main/docs/parameters.md#drawbars"'));
+  assert.ok(fromReadme.includes('href="https://github.com/oscairn/organ/blob/main/LICENSE"'));
+  assert.ok(fromReadme.includes('href="#benchmark"'));
+  assert.ok(fromReadme.includes('href="/packages/org.oscairn.organ/"'));
+  assert.ok(fromReadme.includes('<code>docs/parameters.md</code>'));
+
+  const fromOverview = markdownToHtml(
+    '[params](parameters.md#drawbars) [readme](../README.md) [bench](#benchmark) [pkg](/packages/org.oscairn.organ/)',
+    { mdastPlugins: [docsLinks(DOCS_DIR, PLUGINS_DIR)], fileURL: pathToFileURL(path.join(repoDir, 'docs', 'overview.md')) },
+  ).html;
+  assert.ok(fromOverview.includes('href="https://github.com/oscairn/organ/blob/main/docs/parameters.md#drawbars"'));
+  assert.ok(fromOverview.includes('href="https://github.com/oscairn/organ/blob/main/README.md"'));
+  assert.ok(fromOverview.includes('href="#benchmark"'));
+  assert.ok(fromOverview.includes('href="/packages/org.oscairn.organ/"'));
+
+  assert.equal(pluginEditUrl(organ, sourceRel), `https://github.com/oscairn/organ/blob/main/${sourceRel}`);
 });
 test('official plugin registry maps all 9 plugins and 6 published packages', () => {
   assert.equal(PLUGINS.length, 9);
