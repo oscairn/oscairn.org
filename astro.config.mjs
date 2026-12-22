@@ -15,30 +15,35 @@ const item = (rel) => ({ label: isOverview(rel) ? 'Overview' : titleOf(rel), lin
 const inFolder = (dir) => files.filter((f) => path.posix.dirname(f) === dir)
   .sort((a, b) => isOverview(b) - isOverview(a) || titleOf(a).localeCompare(titleOf(b))).map(item);
 const TIERS = { Supported: 'success', Experimental: 'caution', Conversion: 'note', Controller: 'default' };
-// A flat list by name; a device with more pages than its own (the guides in its folder) is a group with them inside.
-const devices = listDevices().sort((a, b) => a.title.localeCompare(b.title)).map(({ rel, title, url, matrix }) => {
-  const badge = { text: matrix.badge, variant: TIERS[matrix.badge] };
-  const dir = path.posix.dirname(rel);
-  const guides = dir === 'devices' ? [] : inFolder(dir).filter((i) => i.link !== url);
-  // shortcut: the FANTOM-0's guide is still directly in docs/; drop this line once it moves into its device's folder.
-  if (rel === 'devices/roland-fantom-0/index.md' && files.includes('fantom-0.md')) guides.unshift({ label: 'Install', link: '/docs/fantom-0/' });
-  return guides.length ? { label: title, badge, items: [{ label: 'Overview', link: url }, ...guides] } : { label: title, link: url, badge };
+const TIER_ORDER = { Supported: 0, Experimental: 1, Controller: 2, Conversion: 3 };
+const tierRank = (badge) => TIER_ORDER[badge] ?? 99;
+// Ordered by tier (Supported, Experimental, Controller, Conversion), then by name; a device with guides in its folder is a group.
+const devices = listDevices()
+  .sort((a, b) => tierRank(a.matrix.badge) - tierRank(b.matrix.badge) || a.title.localeCompare(b.title))
+  .map(({ rel, title, url, matrix }) => {
+    const badge = { text: matrix.badge, variant: TIERS[matrix.badge] };
+    const dir = path.posix.dirname(rel);
+    const guides = dir === 'devices' ? [] : inFolder(dir).filter((i) => i.link !== url);
+    // shortcut: the FANTOM-0's guide is still directly in docs/; drop this line once it moves into its device's folder.
+    if (rel === 'devices/roland-fantom-0/index.md' && files.includes('fantom-0.md')) guides.unshift({ label: 'Install', link: '/docs/fantom-0/' });
+    return guides.length ? { label: title, badge, items: [{ label: 'Overview', link: url }, ...guides] } : { label: title, link: url, badge };
+  });
+const pluginItems = PLUGINS.map((p) => {
+  const variant = PLUGIN_BADGES[p.status];
+  return variant
+    ? { label: p.name, link: pluginDocUrl(p.slug), badge: { text: p.status, variant } }
+    : { label: p.name, link: pluginDocUrl(p.slug) };
 });
-const pluginItems = PLUGINS.map((p) => ({
-  label: p.name,
-  link: pluginDocUrl(p.slug),
-  badge: { text: p.status, variant: PLUGIN_BADGES[p.status] },
-}));
 const sidebar = [
   { label: 'Overview', link: '/docs/' },
   { label: 'Instruments & Effects', items: [{ label: 'Overview', link: '/docs/instruments-and-effects/' }, ...pluginItems] },
+  { label: 'Devices', items: [{ label: 'Overview', link: '/docs/devices/' }, ...devices] },
   { label: 'Developing', items: [
     ...inFolder('developing'),
     { label: 'Plugins', collapsed: true, items: inFolder('developing/plugins') },
     { label: 'Host & Control', collapsed: true, items: inFolder('developing/host') },
     { label: 'Formats', collapsed: true, items: inFolder('developing/formats') },
   ] },
-  { label: 'Devices', items: [{ label: 'Overview', link: '/docs/devices/' }, ...devices] },
   { label: 'RFCs', collapsed: true, items: [{ label: 'About RFCs', link: '/docs/rfcs/' }, ...files.filter((f) => f.startsWith('rfcs/') && f !== 'rfcs/README.md').map(item)] },
 ];
 

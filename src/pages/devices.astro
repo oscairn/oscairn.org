@@ -5,7 +5,8 @@ import { GITHUB, GITHUB_REF } from '../../lib/config.mjs';
 import { listDevices } from '../../lib/docs.mjs';
 import data from '../data/devices.json';
 
-const wiki = listDevices();
+const TIER_ORDER = { Supported: 0, Experimental: 1, Controller: 2, Conversion: 3 };
+const wiki = listDevices().sort((a, b) => (TIER_ORDER[a.matrix.badge] ?? 99) - (TIER_ORDER[b.matrix.badge] ?? 99) || a.title.localeCompare(b.title));
 const profiles = loadProfiles();
 const byId = new Map(profiles.map((p) => [p.id, p]));
 const listed = new Set([...data.instruments, ...data.targets, ...data.controllers, ...data.desktop.profiles].map((e) => e.profile));
