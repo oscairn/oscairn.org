@@ -2,7 +2,7 @@
 
 The source of the website at https://oscairn.org, built with Astro and Starlight. The docs, the device
 profiles and the package records are not stored here: the build reads them from checkouts of
-[oscairn/oscairn](https://github.com/oscairn/oscairn) (`docs/`, `hosts/standalone/profiles/`) and
+[oscairn/oscairn](https://github.com/oscairn/oscairn) (`docs/`, `hosts/common/profiles/`) and
 [oscairn/packages](https://github.com/oscairn/packages).
 
 **Do not remove `public/.well-known/oscairn-publisher.json`.** It names the publisher key of `org.oscairn`
@@ -27,10 +27,11 @@ Where the inputs are (defaults are for a checkout inside Oscairn's workspace; ov
 |---|---|
 | `OSCAIRN_DOCS_DIR` | `../../../oscairn/docs` |
 | `OSCAIRN_PACKAGES_DIR` | `../../../packages` |
-| `OSCAIRN_PROFILES_DIR` | `<docs>/../hosts/standalone/profiles` |
+| `OSCAIRN_PROFILES_DIR` | `<docs>/../hosts/common/profiles` |
 
 `node scripts/check-links.mjs dist` checks every internal link and anchor; `./measure.sh` measures the build.
-`src/data/devices.json` says which group each device profile belongs to. Notes on how it works: `REPORT.md`.
+`src/data/devices.json` says which group each device profile belongs to. The docs sidebar follows the folders of `docs/`
+(`developing/`, `devices/`, `rfcs/`), and the device tables read the Status & Support Matrix at the top of each `docs/devices/` page. Notes on how it works: `REPORT.md`.
 Deploying: `DEPLOY.md` (nothing here deploys by itself).
 
 The font is Inter, self-hosted from `@fontsource/inter` under the SIL Open Font License (`public/FONTS-LICENSE.txt`).

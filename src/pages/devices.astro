@@ -1,9 +1,11 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { loadProfiles } from '../../lib/profiles.mjs';
-import { GITHUB } from '../../lib/config.mjs';
+import { GITHUB, GITHUB_REF } from '../../lib/config.mjs';
+import { listDevices } from '../../lib/docs.mjs';
 import data from '../data/devices.json';
 
+const wiki = listDevices();
 const profiles = loadProfiles();
 const byId = new Map(profiles.map((p) => [p.id, p]));
 const listed = new Set([...data.instruments, ...data.targets, ...data.controllers, ...data.desktop.profiles].map((e) => e.profile));
@@ -13,7 +15,7 @@ const controllers = [...data.controllers.map((e) => ({ ...e })),
   ...profiles.filter((p) => isController(p) && !data.controllers.some((e) => e.profile === p.id)).map((p) => ({ profile: p.id, status: '', source: '' }))];
 const unclassified = profiles.filter((p) => !listed.has(p.id) && !isController(p));
 
-const src = (path) => `${GITHUB}/blob/main/${path.replace(/#.*/, '')}`;
+const src = (path) => `${GITHUB}/blob/${GITHUB_REF}/${path.replace(/#.*/, '')}`;
 const kinds = (p) => {
   const n = {};
   for (const c of p.controls || []) n[c.kind] = (n[c.kind] || 0) + (c.count || 1);
@@ -29,7 +31,15 @@ const rows = (list) => list.map(device).filter((e) => e.p);
 <section style="border-top:0"><div class="wrap">
 <p class="lab">Devices</p><h1 style="font-size:clamp(32px,5vw,48px);margin:0 0 16px">Devices and platforms</h1>
 <div class="status"><p style="margin:0">Oscairn is pre-release alpha software. A desktop app runs today. On hardware, one stage keyboard has been tried so far; everything else below is a controller, a plan or an estimate. Installing on a device is at your own risk and the project gives no warranty.</p></div>
-<p style="margin:24px 0 0">Names and numbers come from the repository's <a href={`${GITHUB}/tree/main/hosts/standalone/profiles`}>device profiles</a>, read when the site is built; the status of each entry is as the docs state it, with the file it comes from.</p>
+<p style="margin:24px 0 0">Names and numbers come from the repository's <a href={`${GITHUB}/tree/${GITHUB_REF}/hosts/common/profiles`}>device profiles</a>, read when the site is built; the status of each entry is as the docs state it, with the file it comes from.</p>
+</div></section>
+
+<section><div class="wrap">
+<p class="lab">Device wiki</p><h2>Support by device</h2>
+<p class="eg">Each device's page has its full support matrix. Conversion is the share of the instrument's own sounds that Oscairn's converter carries over (<a href="/docs/devices/#reading-the-tables">how it is counted</a>).</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Support by device (scrolls sideways)"><table class="pkgs"><thead><tr><th>Device</th><th>Tier</th><th>Conversion</th><th>Physically tested</th></tr></thead><tbody>
+{wiki.map((d) => (<tr><th scope="row" data-label="Device"><a href={d.url}>{d.title}</a></th><td data-label="Tier">{d.matrix.tier}</td><td data-label="Conversion"><span class:list={['conv', /^[1-9]/.test(d.matrix.conversion) && 'some']}>{d.matrix.conversion}</span></td><td data-label="Physically tested">{d.matrix['physically tested']}</td></tr>))}
+</tbody></table></div>
 </div></section>
 
 <section><div class="wrap">
@@ -76,6 +86,9 @@ const rows = (list) => list.map(device).filter((e) => e.p);
 table.pkgs th,table.pkgs td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
 table.pkgs thead th{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
 table.pkgs tbody tr:last-child th,table.pkgs tbody tr:last-child td{border-bottom:0}
+/* the conversion figure as a badge */
+.conv{display:inline-block;padding:2px 8px;border:1px solid var(--border);border-radius:999px;font:600 13px var(--mono);white-space:nowrap}
+.conv.some{border-color:var(--accent);color:var(--accent)}
 .mono{font-family:var(--mono);font-size:13px}
 </style>
 </SiteLayout>

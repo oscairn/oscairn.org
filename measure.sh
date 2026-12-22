@@ -24,7 +24,7 @@ for i in 1 2 3; do
 done
 echo "  median: $(printf '%s\n' "${times[@]}" | sort -n | sed -n 2p)s"
 echo "== rebuild after touching one doc (caches kept; docs read from a copy so the code repository is untouched)"
-tmp=$(mktemp -d); cp -a "${OSCAIRN_DOCS_DIR:-../../../oscairn/docs}" "$tmp/docs"; touch "$tmp/docs/architecture.md"
+tmp=$(mktemp -d); cp -a "${OSCAIRN_DOCS_DIR:-../../../oscairn/docs}" "$tmp/docs"; touch "$tmp/docs/developing/architecture.md"
 s=$(python3 -c 'import time;print(time.time())')
 OSCAIRN_DOCS_DIR="$tmp/docs" npm run build --silent >/dev/null 2>&1
 e=$(python3 -c 'import time;print(time.time())'); echo "  $(python3 -c "print(round($e-$s,2))")s"; rm -rf "$tmp"
@@ -38,7 +38,7 @@ echo "== pages (bytes raw, gzip) and axe"
 node measure/pages.mjs
 echo "== search"
 echo "pagefind dir: $(du -sk dist/pagefind | cut -f1) KiB in $(find dist/pagefind -type f | wc -l | tr -d ' ') files; fragments loaded on demand: $(ls dist/pagefind/fragment | wc -l | tr -d ' ') fragment files, index chunks: $(ls dist/pagefind/index | wc -l | tr -d ' ')"
-echo "pagefind referenced from a docs page: $(grep -o 'pagefind[a-z-]*\.js\|/pagefind/pagefind[^"]*' dist/docs/architecture/index.html | sort -u | tr '\n' ' ')"
+echo "pagefind referenced from a docs page: $(grep -o 'pagefind[a-z-]*\.js\|/pagefind/pagefind[^"]*' dist/docs/developing/architecture/index.html | sort -u | tr '\n' ' ')"
 echo "== identity file in dist"
 node scripts/check-identity.mjs dist
 echo "== link check"
