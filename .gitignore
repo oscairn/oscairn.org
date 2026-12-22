@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .astro/
+_src/
 measure/node_modules/
 shots/
 shots-before/

@@ -28,6 +28,7 @@ Where the inputs are (defaults are for a checkout inside Oscairn's workspace; ov
 | `OSCAIRN_DOCS_DIR` | `../../../oscairn/docs` |
 | `OSCAIRN_PACKAGES_DIR` | `../../../packages` |
 | `OSCAIRN_PROFILES_DIR` | `<docs>/../hosts/common/profiles` |
+| `OSCAIRN_PLUGINS_DIR` | `../../../plugins` |
 
 `node scripts/check-links.mjs dist` checks every internal link and anchor; `./measure.sh` measures the build.
 `src/data/devices.json` says which group each device profile belongs to. The docs sidebar follows the folders of `docs/`

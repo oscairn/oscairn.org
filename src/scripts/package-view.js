@@ -1,6 +1,9 @@
 // /packages/view/?id=<id>: a package page for a package the site build did not know. Prefers the built page.
 import { fetchPackage } from '../../lib/repo-client.mjs';
 import { escapeHtml as h, formatSize } from '../../lib/catalog.mjs';
+import plugins from '../data/plugins.json';
+
+const pluginsByPkg = new Map(plugins.filter((p) => p.packageId).map((p) => [p.packageId, p]));
 
 const root = document.getElementById('view');
 const msg = document.getElementById('v-msg'), title = document.getElementById('v-title'), out = document.getElementById('v-body');
@@ -28,6 +31,7 @@ async function main() {
   document.title = `${entry.name} | Oscairn`;
   title.textContent = entry.name;
   const v0 = entry.versions[0];
+  const pluginDoc = pluginsByPkg.get(entry.id);
   msg.textContent = entry.summary;
   out.innerHTML = `
 <p class="mono" style="color:var(--muted);margin:0 0 16px">${h(entry.id)}</p>
@@ -38,6 +42,7 @@ async function main() {
 <div><dt>License</dt><dd>${h(entry.license)}</dd></div>
 <div><dt>Publisher</dt><dd>${h(entry.publisher.name)} <span class="mono">(${h(entry.publisher.id)})</span></dd></div>
 <div><dt>Source</dt><dd><a href="https://github.com/oscairn/packages/tree/main/packages/${h(entry.id)}">The repository's records for this package</a></dd></div>
+${pluginDoc ? `<div><dt>Documentation</dt><dd><a href="/docs/instruments-and-effects/${h(pluginDoc.slug)}/">Oscairn ${h(pluginDoc.name)} documentation</a></dd></div>` : ''}
 ${entry.tags.length ? `<div><dt>Tags</dt><dd class="mono">${h(entry.tags.join(', '))}</dd></div>` : ''}
 </dl></div>
 <h2 style="margin-top:40px">Versions</h2>

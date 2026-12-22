@@ -31,6 +31,7 @@ env:
   OSCAIRN_DOCS_DIR: ${{ github.workspace }}/_src/oscairn/docs
   OSCAIRN_PROFILES_DIR: ${{ github.workspace }}/_src/oscairn/hosts/common/profiles
   OSCAIRN_PACKAGES_DIR: ${{ github.workspace }}/_src/packages
+  OSCAIRN_PLUGINS_DIR: ${{ github.workspace }}/_src/plugins
   ASTRO_TELEMETRY_DISABLED: "1"
 
 jobs:
@@ -50,6 +51,13 @@ jobs:
           repository: oscairn/packages
           ref: ${{ env.PACKAGES_REF }}
           path: _src/packages
+      - name: Check out official plugin docs
+        run: |
+          mkdir -p _src/plugins
+          for repo in sampler va fm organ effects arpeggiator classical-organ piano ep; do
+            git clone --depth 1 --filter=blob:none --sparse "https://github.com/oscairn/${repo}.git" "_src/plugins/${repo}"
+            git -C "_src/plugins/${repo}" sparse-checkout set --no-cone /README.md /docs /doc /LICENSE
+          done
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26.13.1
