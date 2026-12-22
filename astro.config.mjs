@@ -5,17 +5,33 @@ import path from 'node:path';
 import { DOCS_DIR, IMAGE_BASE } from './lib/config.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { GTM_SCRIPT } from './lib/gtm.mjs';
-import { listDocs, entryId, titleOf, docsLinks } from './lib/docs.mjs';
+import { listDocs, entryId, titleOf, docsLinks, isOverview, listDevices, movedDocs } from './lib/docs.mjs';
 
-// Sidebar from the folder: top-level guides first (README is the overview), then the RFCs in numeric order.
+// Sidebar from the folders of docs/: developing/ (its own pages, then a group per folder), devices/ with each one's
+// conversion figure, and the RFCs in numeric order.
 const files = listDocs();
-const item = (rel) => ({ label: rel === 'README.md' ? 'Overview' : titleOf(rel), link: '/' + entryId(rel) + '/' });
-const guides = files.filter((f) => !f.includes('/')).sort((a, b) => (a === 'README.md' ? -1 : b === 'README.md' ? 1 : titleOf(a).localeCompare(titleOf(b))));
-const rfcs = files.filter((f) => f.startsWith('rfcs/') && f !== 'rfcs/README.md').sort();
+const item = (rel) => ({ label: isOverview(rel) ? 'Overview' : titleOf(rel), link: '/' + entryId(rel) + '/' });
+const inFolder = (dir) => files.filter((f) => path.posix.dirname(f) === dir)
+  .sort((a, b) => isOverview(b) - isOverview(a) || titleOf(a).localeCompare(titleOf(b))).map(item);
+const badges = new Map(listDevices().map((d) => [d.url, { text: d.matrix.conversion, variant: /^[1-9]/.test(d.matrix.conversion) ? 'success' : 'default' }]));
+const devices = files.filter((f) => f.startsWith('devices/')).map(item)
+  .map((i) => (badges.has(i.link) ? { ...i, badge: badges.get(i.link) } : i));
 const sidebar = [
-  { label: 'Guides', items: guides.map(item) },
-  { label: 'RFCs', collapsed: true, items: [{ label: 'About RFCs', link: '/docs/rfcs/' }, ...rfcs.map(item)] },
+  { label: 'Overview', link: '/docs/' },
+  { label: 'Developing', items: [
+    ...inFolder('developing'),
+    { label: 'Plugins', collapsed: true, items: inFolder('developing/plugins') },
+    { label: 'Host & Control', collapsed: true, items: inFolder('developing/host') },
+    { label: 'Formats', collapsed: true, items: inFolder('developing/formats') },
+  ] },
+  // A guide still directly in docs/ (the FANTOM-0's, until it moves into devices/) is listed with the devices.
+  { label: 'Devices', items: [...devices, ...inFolder('.').filter((i) => i.link !== '/docs/')] },
+  { label: 'RFCs', collapsed: true, items: [{ label: 'About RFCs', link: '/docs/rfcs/' }, ...files.filter((f) => f.startsWith('rfcs/') && f !== 'rfcs/README.md').map(item)] },
 ];
+
+// The addresses pages had before the folders.
+const redirects = { '/docs/listening-tests': '/docs/' };
+for (const [name, rel] of movedDocs()) if (files.includes(rel)) redirects['/' + entryId(name)] = '/' + entryId(rel) + '/';
 
 // Serves the docs' images from DOCS_DIR/images at /docs-images/ (dev) and copies them at build.
 const docsImages = {
@@ -37,6 +53,7 @@ const docsImages = {
 export default defineConfig({
   markdown: { processor: satteri({ mdastPlugins: [docsLinks()] }) },
   site: 'https://oscairn.org',
+  redirects,
   integrations: [
     starlight({
       title: 'Oscairn',

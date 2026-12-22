@@ -4,6 +4,7 @@ name: Pages
 
 on:
   workflow_dispatch:
+  pull_request:   # builds and checks only; the deploy job is skipped
   push:
     branches: [main]
   schedule:
@@ -25,10 +26,10 @@ env:
   # The docs and profiles are pinned to a commit of oscairn/oscairn (move it to publish newer docs). The package
   # records are read at the head of the packages repository's main branch, so each build shows what is published;
   # the package table also reads the published index live in the browser (src/scripts/packages-table.js).
-  OSCAIRN_REF: 86dbb154c193996aee1f519bab1155cc4568f3ce
+  OSCAIRN_REF: a7384e033dc61fd8ba902b6a3bf52ba92309f0f8
   PACKAGES_REF: main
   OSCAIRN_DOCS_DIR: ${{ github.workspace }}/_src/oscairn/docs
-  OSCAIRN_PROFILES_DIR: ${{ github.workspace }}/_src/oscairn/hosts/standalone/profiles
+  OSCAIRN_PROFILES_DIR: ${{ github.workspace }}/_src/oscairn/hosts/common/profiles
   OSCAIRN_PACKAGES_DIR: ${{ github.workspace }}/_src/packages
   ASTRO_TELEMETRY_DISABLED: "1"
 
@@ -65,6 +66,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages

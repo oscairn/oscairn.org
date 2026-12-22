@@ -32,7 +32,7 @@ for (const d of fs.readdirSync(path.join(dist, 'docs/rfcs'), { withFileTypes: tr
   if (d.isDirectory() && fs.existsSync(f) && fs.statSync(f).size > max) { max = fs.statSync(f).size; longest = d.name; }
 }
 const pages = {
-  landing: '/', guide: '/docs/developer-guide/', rfc: `/docs/rfcs/${longest}/`, packages: '/packages/',
+  landing: '/', guide: '/docs/developing/developer-guide/', rfc: `/docs/rfcs/${longest}/`, packages: '/packages/',
   package: '/packages/org.oscairn.sampler/', devices: '/devices/', '404': '/nope/',
 };
 const sizes = [[390, 844], [768, 1024], [1280, 800]];
@@ -91,7 +91,7 @@ for (const scheme of ['light', 'dark']) {
 
 for (const [w, h] of phones) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark', hasTouch: true, isMobile: true });
-  for (const [name, url] of [['landing', '/'], ['guide', '/docs/developer-guide/'], ['packages', '/packages/'], ['devices', '/devices/']]) {
+  for (const [name, url] of [['landing', '/'], ['guide', '/docs/developing/developer-guide/'], ['packages', '/packages/'], ['devices', '/devices/']]) {
     const page = await ctx.newPage();
     await page.goto(base + url, { waitUntil: 'networkidle' });
     await check(page, `${name} ${w}x${h}`, w);
@@ -105,7 +105,7 @@ for (const [w, h] of phones) {
 // Phone states: menu open, docs sidebar open, search open, and the theme button.
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light', hasTouch: true, isMobile: true });
-  for (const [name, url] of [['landing', '/'], ['guide', '/docs/developer-guide/'], ['packages', '/packages/']]) {
+  for (const [name, url] of [['landing', '/'], ['guide', '/docs/developing/developer-guide/'], ['packages', '/packages/']]) {
     const page = await ctx.newPage();
     await page.goto(base + url, { waitUntil: 'networkidle' });
     const menu = page.locator('[data-menu-button]');
@@ -124,14 +124,14 @@ for (const [w, h] of phones) {
   }
   {
     const page = await ctx.newPage();
-    await page.goto(base + '/docs/developer-guide/', { waitUntil: 'networkidle' });
+    await page.goto(base + '/docs/developing/developer-guide/', { waitUntil: 'networkidle' });
     const s = page.locator('site-search button[data-open-modal]');
     if (await s.count()) { await s.first().click(); await page.waitForTimeout(500); await page.keyboard.type('sound context'); await page.waitForTimeout(1200); await page.screenshot({ path: path.join(out, 'phone-search-open.png') }); }
     else problems.push('docs: no search button');
     await page.close();
   }
   // The theme button: one click flips the theme on the landing page and on a docs page.
-  for (const [name, url] of [['landing', '/'], ['guide', '/docs/developer-guide/']]) {
+  for (const [name, url] of [['landing', '/'], ['guide', '/docs/developing/developer-guide/']]) {
     const page = await ctx.newPage();
     await page.goto(base + url, { waitUntil: 'networkidle' });
     const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);

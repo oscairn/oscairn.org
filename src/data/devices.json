@@ -12,29 +12,29 @@
     {
       "profile": "smk37-elite",
       "status": "Controller profile, estimated. Notes, pressure response and PLAY/STOP were confirmed by ear with the desktop app on October 28, 2026.",
-      "source": "docs/roadmap.md"
+      "source": "docs/developing/roadmap.md"
     },
     {
       "profile": "modx-m-usb",
       "status": "Controller profile over USB (DAW Remote, Mackie Control port), estimated.",
-      "source": "docs/roadmap.md"
+      "source": "docs/developing/roadmap.md"
     }
   ],
   "targets": [
     {
       "profile": "kick",
       "status": "Studied, not running. Nothing has run on a KICK; the profile's values are estimates, and the desktop app can show its panel layouts.",
-      "source": "docs/kick.md"
+      "source": "docs/devices/kick.md"
     },
     {
       "profile": "ignite",
       "status": "Planned, not running. The profile is estimated; the desktop app can show its panel layout.",
-      "source": "docs/roadmap.md"
+      "source": "docs/developing/roadmap.md"
     },
     {
       "profile": "modx-m",
-      "status": "Studied, not running. An estimated profile, the test case for control groups with hardware rows and fader modes.",
-      "source": "docs/rfcs/0024-device-profiles.md",
+      "status": "Not a host target: a research and conversion source. Its estimated profile is the test case for control groups with hardware rows and fader modes.",
+      "source": "docs/devices/yamaha-montage-modx-m.md",
       "note": "Its firmware is encrypted (per the project owner)."
     },
     {
