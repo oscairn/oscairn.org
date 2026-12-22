@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { markdownToHtml } from 'satteri';
-import { DOCS_DIR, GITHUB_REF } from '../lib/config.mjs';
+import { DOCS_DIR, GITHUB_REF, PLUGINS_DIR } from '../lib/config.mjs';
 import { deviceMatrix, docsLinks, listDevices } from '../lib/docs.mjs';
+import { PLUGINS, pluginByPackageId, pluginDocSource, pluginDocUrl, pluginEditUrl } from '../lib/plugins.mjs';
 
 const render = (md, rel = 'rfcs/0024-device-profiles.md') =>
   markdownToHtml(md, { mdastPlugins: [docsLinks()], fileURL: pathToFileURL(path.join(DOCS_DIR, rel)) }).html;
@@ -50,4 +51,27 @@ test('code is never touched', () => {
 test('external, anchor-only and site-absolute links stay', () => {
   const html = render('[a](https://example.com/x.md) [b](#here) [c](/docs/) [d](mailto:a@b.c)');
   for (const u of ['https://example.com/x.md', '#here', '/docs/', 'mailto:a@b.c']) assert.ok(html.includes(`href="${u}"`), u);
+});
+test('plugin docs rewrite relative links to each plugin repository on GitHub', () => {
+  const organ = PLUGINS.find((p) => p.slug === 'organ');
+  const { absPath } = pluginDocSource(organ, PLUGINS_DIR);
+  const html = markdownToHtml(
+    '[params](docs/parameters.md#drawbars) [lic](LICENSE) [bench](#benchmark) [pkg](/packages/org.oscairn.organ/) `docs/parameters.md`',
+    { mdastPlugins: [docsLinks(DOCS_DIR, PLUGINS_DIR)], fileURL: pathToFileURL(absPath) },
+  ).html;
+  assert.ok(html.includes('href="https://github.com/oscairn/organ/blob/main/docs/parameters.md#drawbars"'));
+  assert.ok(html.includes('href="https://github.com/oscairn/organ/blob/main/LICENSE"'));
+  assert.ok(html.includes('href="#benchmark"'));
+  assert.ok(html.includes('href="/packages/org.oscairn.organ/"'));
+  assert.ok(html.includes('<code>docs/parameters.md</code>'));
+  assert.equal(pluginEditUrl(organ, 'README.md'), 'https://github.com/oscairn/organ/blob/main/README.md');
+});
+test('official plugin registry maps all 9 plugins and 6 published packages', () => {
+  assert.equal(PLUGINS.length, 9);
+  for (const id of ['org.oscairn.sampler', 'org.oscairn.va', 'org.oscairn.fm', 'org.oscairn.organ', 'org.oscairn.effects', 'org.oscairn.arpeggiator']) {
+    const p = pluginByPackageId(id);
+    assert.ok(p, id);
+    assert.match(pluginDocUrl(p.slug), /^\/docs\/instruments-and-effects\/[a-z-]+\/$/);
+  }
+  assert.equal(pluginByPackageId('org.oscairn.piano'), null);
 });

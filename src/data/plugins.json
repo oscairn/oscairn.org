@@ -1,0 +1,101 @@
+[
+  {
+    "slug": "sampler",
+    "name": "Sampler",
+    "id": "org.oscairn.sampler",
+    "repo": "sampler",
+    "packageId": "org.oscairn.sampler",
+    "category": "Instrument",
+    "status": "Available",
+    "defaultModel": "Oscairn (PCM sample playback)",
+    "summary": "Multi-region 16-bit PCM sample-playback instrument with streaming sample packs, 8-tap interpolation, filters, envelopes, and LFOs."
+  },
+  {
+    "slug": "va",
+    "name": "VA",
+    "id": "org.oscairn.va",
+    "repo": "va",
+    "packageId": "org.oscairn.va",
+    "category": "Instrument",
+    "status": "Available",
+    "defaultModel": "Oscairn (virtual analog)",
+    "summary": "Virtual analog synthesizer with three oscillators, dual filters, envelopes, LFOs, portamento, and controller routing."
+  },
+  {
+    "slug": "fm",
+    "name": "FM",
+    "id": "org.oscairn.fm",
+    "repo": "fm",
+    "packageId": "org.oscairn.fm",
+    "category": "Instrument",
+    "status": "Available",
+    "defaultModel": "Oscairn (8-operator FM)",
+    "summary": "Eight-operator FM synthesis engine in Rust with seven operator forms, 88 routings, envelopes, LFOs, and filters."
+  },
+  {
+    "slug": "organ",
+    "name": "Organ",
+    "id": "org.oscairn.organ",
+    "repo": "organ",
+    "packageId": "org.oscairn.organ",
+    "category": "Instrument",
+    "status": "Available",
+    "defaultModel": "Oscairn (tonewheel & transistor organ)",
+    "summary": "Tonewheel and transistor organ engine in Rust with 91 phase-coherent wheels, key click, harmonic percussion, vibrato/chorus scanner, and installable voicing models."
+  },
+  {
+    "slug": "effects",
+    "name": "Effects",
+    "id": "org.oscairn.effects",
+    "repo": "effects",
+    "packageId": "org.oscairn.effects",
+    "category": "Effect",
+    "status": "Available",
+    "defaultModel": "Oscairn (multi-effect suite & rotary)",
+    "summary": "Audio effects suite including delay, reverb, rotary speaker (org.oscairn.rotary), EQ, dynamics, chorus, and amp models."
+  },
+  {
+    "slug": "arpeggiator",
+    "name": "Arpeggiator",
+    "id": "org.oscairn.arpeggiator",
+    "repo": "arpeggiator",
+    "packageId": "org.oscairn.arpeggiator",
+    "category": "Note Effect",
+    "status": "Available",
+    "defaultModel": "Oscairn (phrase arpeggiator)",
+    "summary": "Phrase-based CLAP note effect supporting chord-relative patterns, walkers, template notes, controller lanes, and 8 phrase slots."
+  },
+  {
+    "slug": "classical-organ",
+    "name": "Classical Organ",
+    "id": "org.oscairn.classical-organ",
+    "repo": "classical-organ",
+    "packageId": null,
+    "category": "Instrument",
+    "status": "Planned",
+    "defaultModel": "Oscairn (physical modeling, zero sample download)",
+    "summary": "Physically modeled and sampled pipe / classical organ supporting up to 512 stops and RFC 0052 model packages."
+  },
+  {
+    "slug": "piano",
+    "name": "Piano",
+    "id": "org.oscairn.piano",
+    "repo": "piano",
+    "packageId": null,
+    "category": "Instrument",
+    "status": "Planned",
+    "defaultModel": "Oscairn (physical modeling, zero sample download)",
+    "summary": "Physically modeled, hybrid, and sampled acoustic piano with RFC 0052 model packages."
+  },
+  {
+    "slug": "ep",
+    "name": "EP",
+    "id": "org.oscairn.ep",
+    "repo": "ep",
+    "packageId": null,
+    "category": "Instrument",
+    "status": "Planned",
+    "defaultModel": "Oscairn (physical modeling, zero sample download)",
+    "summary": "Physically modeled and sampled electric piano (tine, reed, clavinet) with RFC 0052 model packages."
+  }
+]

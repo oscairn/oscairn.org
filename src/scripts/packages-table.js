@@ -2,6 +2,9 @@
 // Filtering, sorting and paging happen on in-memory entries; only one page of rows is in the DOM at a time.
 import { fetchRepository } from '../../lib/repo-client.mjs';
 import { search, escapeHtml } from '../../lib/catalog.mjs';
+import plugins from '../data/plugins.json';
+
+const docUrls = new Map(plugins.filter((p) => p.packageId).map((p) => [p.packageId, `/docs/instruments-and-effects/${p.slug}/`]));
 
 const app = document.getElementById('pkg-app');
 const PAGE = 50;
@@ -21,7 +24,8 @@ let entries = snapshot;
 let shown = 0, results = [];
 
 const href = (e) => (builtIds.has(e.id) ? `/packages/${e.id}/` : `/packages/view/?id=${encodeURIComponent(e.id)}`);
-const row = (e) => `<tr><th scope="row" data-label="Name"><a href="${href(e)}">${escapeHtml(e.name)}</a></th><td class="mono" data-label="ID">${escapeHtml(e.id)}</td><td data-label="Kind">${escapeHtml(e.kind)}</td><td class="mono" data-label="Latest">${escapeHtml(e.latest)}</td><td class="mono" data-label="Platforms">${e.platforms.length ? e.platforms.map((x) => `<span class="np">${escapeHtml(x)}</span>`).join(', ') : 'any'}</td><td class="lic" data-label="License" title="${escapeHtml(e.license)}">${escapeHtml(e.license)}</td></tr>`;
+const docLink = (e) => { const u = docUrls.get(e.id); return u ? ` · <a class="doclink" href="${u}">Docs</a>` : ''; };
+const row = (e) => `<tr><th scope="row" data-label="Name"><a href="${href(e)}">${escapeHtml(e.name)}</a>${docLink(e)}</th><td class="mono" data-label="ID">${escapeHtml(e.id)}</td><td data-label="Kind">${escapeHtml(e.kind)}</td><td class="mono" data-label="Latest">${escapeHtml(e.latest)}</td><td class="mono" data-label="Platforms">${e.platforms.length ? e.platforms.map((x) => `<span class="np">${escapeHtml(x)}</span>`).join(', ') : 'any'}</td><td class="lic" data-label="License" title="${escapeHtml(e.license)}">${escapeHtml(e.license)}</td></tr>`;
 
 function fillSelects() {
   const keep = { kind: kind.value, platform: platform.value };

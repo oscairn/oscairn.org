@@ -1,10 +1,12 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { loadPackages, formatSize } from '../../../lib/packages.mjs';
+import { pluginByPackageId, pluginDocUrl } from '../../../lib/plugins.mjs';
 export function getStaticPaths() {
   return loadPackages().map((p) => ({ params: { id: p.id }, props: { p } }));
 }
 const { p } = Astro.props;
+const pluginDoc = pluginByPackageId(p.id);
 const latest = p.versions[0];
 const short = (s) => s.slice(0, 12);
 // A version's platforms as links to its ready-made archives (plain links, labeled by platform, size beside when known).
@@ -24,6 +26,7 @@ const sizeNote = (e) => (e.size ? ` (about ${formatSize(e.size)})` : '');
 <div><dt>License</dt><dd>{p.license}</dd></div>
 <div><dt>Publisher</dt><dd>{p.publisher.name} <span class="mono">({p.publisher.id})</span></dd></div>
 <div><dt>Source</dt><dd>{p.source ? <a href={p.source.url}>{p.source.url}</a> : 'not stated'}{p.source && <span class="mono"> at {short(p.source.revision)}</span>}</dd></div>
+{pluginDoc && <div><dt>Documentation</dt><dd><a href={pluginDocUrl(pluginDoc.slug)}>Oscairn {pluginDoc.name} documentation</a></dd></div>}
 {p.tags.length > 0 && <div><dt>Tags</dt><dd class="mono">{p.tags.join(', ')}</dd></div>}
 </dl>
 </div>
