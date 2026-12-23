@@ -76,12 +76,16 @@ test('plugin docs rewrite relative links to each plugin repository on GitHub', (
 
   assert.equal(pluginEditUrl(organ, sourceRel), `https://github.com/oscairn/organ/blob/main/${sourceRel}`);
 });
-test('official plugin registry maps all 9 plugins and 6 published packages', () => {
+test('official plugin registry maps all 9 plugins and published packages', () => {
   assert.equal(PLUGINS.length, 9);
-  for (const id of ['org.oscairn.sampler', 'org.oscairn.va', 'org.oscairn.fm', 'org.oscairn.organ', 'org.oscairn.effects', 'org.oscairn.arpeggiator']) {
+  for (const id of [
+    'org.oscairn.sampler', 'org.oscairn.va', 'org.oscairn.fm', 'org.oscairn.organ', 'org.oscairn.effects',
+    'org.oscairn.arpeggiator', 'org.oscairn.classical-organ', 'org.oscairn.piano', 'org.oscairn.ep',
+  ]) {
     const p = pluginByPackageId(id);
     assert.ok(p, id);
+    assert.equal(p.status, 'Available');
     assert.match(pluginDocUrl(p.slug), /^\/docs\/instruments-and-effects\/[a-z-]+\/$/);
   }
-  assert.equal(pluginByPackageId('org.oscairn.piano'), null);
+  assert.equal(pluginByPackageId('org.oscairn.nonexistent'), null);
 });

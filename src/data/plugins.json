@@ -70,9 +70,9 @@
     "name": "Classical Organ",
     "id": "org.oscairn.classical-organ",
     "repo": "classical-organ",
-    "packageId": null,
+    "packageId": "org.oscairn.classical-organ",
     "category": "Instrument",
-    "status": "Planned",
+    "status": "Available",
     "defaultModel": "Oscairn (physical modeling, zero sample download)",
     "summary": "Physically modeled and sampled pipe / classical organ supporting up to 512 stops and RFC 0052 model packages."
   },
@@ -81,9 +81,9 @@
     "name": "Piano",
     "id": "org.oscairn.piano",
     "repo": "piano",
-    "packageId": null,
+    "packageId": "org.oscairn.piano",
     "category": "Instrument",
-    "status": "Planned",
+    "status": "Available",
     "defaultModel": "Oscairn (physical modeling, zero sample download)",
     "summary": "Physically modeled, hybrid, and sampled acoustic piano with RFC 0052 model packages."
   },
@@ -92,9 +92,9 @@
     "name": "EP",
     "id": "org.oscairn.ep",
     "repo": "ep",
-    "packageId": null,
+    "packageId": "org.oscairn.ep",
     "category": "Instrument",
-    "status": "Planned",
+    "status": "Available",
     "defaultModel": "Oscairn (physical modeling, zero sample download)",
     "summary": "Physically modeled and sampled electric piano (tine, reed, clavinet) with RFC 0052 model packages."
   }
