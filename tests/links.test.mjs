@@ -76,11 +76,12 @@ test('plugin docs rewrite relative links to each plugin repository on GitHub', (
 
   assert.equal(pluginEditUrl(organ, sourceRel), `https://github.com/oscairn/organ/blob/main/${sourceRel}`);
 });
-test('official plugin registry maps all 9 plugins and published packages', () => {
-  assert.equal(PLUGINS.length, 9);
+test('official plugin registry maps all 12 plugins and published packages', () => {
+  assert.equal(PLUGINS.length, 12);
   for (const id of [
     'org.oscairn.sampler', 'org.oscairn.va', 'org.oscairn.fm', 'org.oscairn.organ', 'org.oscairn.effects',
     'org.oscairn.arpeggiator', 'org.oscairn.classical-organ', 'org.oscairn.piano', 'org.oscairn.ep',
+    'org.oscairn.matriarch', 'org.oscairn.la', 'org.oscairn.modular',
   ]) {
     const p = pluginByPackageId(id);
     assert.ok(p, id);
