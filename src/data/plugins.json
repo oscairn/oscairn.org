@@ -97,5 +97,38 @@
     "status": "Available",
     "defaultModel": "Oscairn (physical modeling, zero sample download)",
     "summary": "Physically modeled and sampled electric piano (tine, reed, clavinet) with RFC 0052 model packages."
+  },
+  {
+    "slug": "matriarch",
+    "name": "Matriarch",
+    "id": "org.oscairn.matriarch",
+    "repo": "matriarch",
+    "packageId": "org.oscairn.matriarch",
+    "category": "Instrument",
+    "status": "Available",
+    "defaultModel": "Oscairn (semi-modular analog)",
+    "summary": "Semi-modular 4-voice paraphonic analog synthesizer with dual ladder filters, patchbay, and stereo BBD delay."
+  },
+  {
+    "slug": "la",
+    "name": "LA",
+    "id": "org.oscairn.la",
+    "repo": "la",
+    "packageId": "org.oscairn.la",
+    "category": "Instrument",
+    "status": "Available",
+    "defaultModel": "Oscairn (built-in bank of formula-made waves)",
+    "summary": "Linear Arithmetic synthesizer combining synth and PCM partials across seven structures with ring modulation, chorus, reverb, and chase."
+  },
+  {
+    "slug": "modular",
+    "name": "Modular",
+    "id": "org.oscairn.modular",
+    "repo": "chillbeast-modular",
+    "packageId": "org.oscairn.modular",
+    "category": "Instrument",
+    "status": "Available",
+    "defaultModel": "Oscairn (modular synthesis)",
+    "summary": "Patchable polyphonic modular synthesizer with 22 factory patches, eight macros, built-in arpeggiator, and stereo effects."
   }
 ]

@@ -54,7 +54,7 @@ jobs:
       - name: Check out official plugin docs
         run: |
           mkdir -p _src/plugins
-          for repo in sampler va fm organ effects arpeggiator classical-organ piano ep; do
+          for repo in sampler va fm organ effects arpeggiator classical-organ piano ep matriarch la chillbeast-modular; do
             git clone --depth 1 --filter=blob:none --sparse "https://github.com/oscairn/${repo}.git" "_src/plugins/${repo}"
             git -C "_src/plugins/${repo}" sparse-checkout set --no-cone /README.md /docs /doc /LICENSE
           done
