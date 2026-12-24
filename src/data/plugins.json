@@ -117,7 +117,7 @@
     "packageId": "org.oscairn.la",
     "category": "Instrument",
     "status": "Available",
-    "defaultModel": "Oscairn (built-in PCM bank & synth)",
+    "defaultModel": "Oscairn (built-in bank of formula-made waves)",
     "summary": "Linear Arithmetic synthesizer combining synth and PCM partials across seven structures with ring modulation, chorus, reverb, and chase."
   },
   {
@@ -128,7 +128,7 @@
     "packageId": "org.oscairn.modular",
     "category": "Instrument",
     "status": "Available",
-    "defaultModel": "Oscairn (22 factory patches)",
+    "defaultModel": "Oscairn (modular synthesis)",
     "summary": "Patchable polyphonic modular synthesizer with 22 factory patches, eight macros, built-in arpeggiator, and stereo effects."
   }
 ]
