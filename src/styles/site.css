@@ -53,3 +53,4 @@ footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-bet
 .more{margin:24px 0 0;font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .screen .shot{display:block;width:100%;height:auto;border-radius:6px;background:var(--bg)}
+.shots figure{margin:0}.shots figcaption{font:12px var(--mono);color:var(--muted);margin-top:8px}
